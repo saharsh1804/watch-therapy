@@ -63,6 +63,12 @@ function getAnswerValue(answers: Answer[], key: string): string | string[] | und
     }
     return undefined;
 }
+function shuffleArray<T>(array: T[]) {
+    return array
+        .map((item) => ({ item, sort: Math.random() }))
+        .sort((a, b) => a.sort - b.sort)
+        .map(({ item }) => item)
+}
 
 export async function POST(req: NextRequest) {
     try {
@@ -107,7 +113,8 @@ export async function POST(req: NextRequest) {
 
         // 6. FORMAT RESPONSE
         const limit = outputStyle === 'multiple' ? 3 : 1;
-        const finalRecs = rawResults.slice(0, limit).map(item => transformToRec(item));
+        const finalRecs = shuffleArray(rawResults).slice(0, limit).map((item) => transformToRec(item));
+
 
         const response: RecommendationResponse = {
             diagnosis: { text: diagnosisText },
